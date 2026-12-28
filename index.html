@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClearDesk — Customer Resolution Workspace</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --border: #e4e4e7;
+      --text-main: #18181b;
+      --text-muted: #71717a;
+      --accent: #0f172a;
+      --accent-hover: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-mark {
+      width: 22px;
+      height: 22px;
+      background: var(--accent);
+      border-radius: 5px;
+      display: inline-block;
+    }
+    .store-status {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      background: #10b981;
+      border-radius: 50%;
+    }
+    .container {
+      max-width: 1040px;
+      margin: 32px auto;
+      padding: 0 24px;
+    }
+    .page-header { margin-bottom: 24px; }
+    .page-header h1 {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0 0 4px 0;
+      letter-spacing: -0.01em;
+    }
+    .page-header p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 24px;
+    }
+    @media (max-width: 820px) { .workspace { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      margin-top: 16px;
+    }
+    label:first-of-type { margin-top: 0; }
+    textarea, select, input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+    textarea:focus, select:focus, input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    textarea { height: 150px; resize: vertical; line-height: 1.5; }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { background: #f4f4f5; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      width: 100%;
+      padding: 11px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .empty-state {
+      height: 310px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #f4f4f5;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+    }
+    .status-pill {
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11.5px;
+    }
+    .pill-refund { background: #fee2e2; color: #991b1b; }
+    .pill-exchange { background: #fef3c7; color: #92400e; }
+    .pill-general { background: #e0f2fe; color: #075985; }
+    .draft-editor {
+      width: 100%;
+      height: 210px;
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.6;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fcfcfc;
+    }
+    .action-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="logo-mark"></span>
+      ClearDesk
+    </div>
+    <div class="store-status">
+      <span class="dot"></span>
+      Shopify Store Connected · Support Desk
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="page-header">
+      <h1>Ticket Resolution Desk</h1>
+      <p>Review incoming customer inquiries, verify store return eligibility, and prepare outgoing responses.</p>
+    </div>
+
+    <div class="workspace">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Incoming Ticket</span>
+          <button class="btn-ghost" onclick="loadSample()">Load Sample Ticket</button>
+        </div>
+
+        <label>Customer Message</label>
+        <textarea id="ticketInput" placeholder="Paste incoming customer email or support message..."></textarea>
+
+        <label>Applicable Store Policy</label>
+        <select id="policySelect">
+          <option value="standard">Standard 30-Day Return & Full Refund</option>
+          <option value="warranty">Defective / Damaged Items Only (14-Day Window)</option>
+        </select>
+
+        <label>Agent Signature Name</label>
+        <input type="text" id="agentName" value="Sarah Jenkins" />
+
+        <button class="btn-primary" onclick="generateDraft()">Prepare Resolution & Draft</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Resolution & Response Draft</span>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          Select or paste a customer ticket on the left to verify eligibility and prepare a response.
+        </div>
+
+        <div id="resultArea" style="display:none;">
+          <div class="meta-bar">
+            <span id="policyDecision" style="font-weight:500;">Eligible for Full Refund</span>
+            <span id="ticketBadge" class="status-pill pill-refund">Refund / Defect</span>
+          </div>
+
+          <textarea id="draftOutput" class="draft-editor"></textarea>
+
+          <div class="action-row">
+            <button class="btn-ghost" onclick="copyDraft()">Copy Response</button>
+            <button class="btn-primary" style="width:auto; margin-top:0; padding:8px 16px;" onclick="alert('Response queued for dispatch via connected store email.')">Approve & Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function loadSample() {
+      document.getElementById('ticketInput').value =
+        "Hi there, I received my wireless headphones (Order #8492) earlier this week, but the left earbud won't hold a charge at all. Could you please help me return this for a refund?";
+    }
+
+    function generateDraft() {
+      const text = document.getElementById('ticketInput').value.trim();
+      const policy = document.getElementById('policySelect').value;
+      const agent = document.getElementById('agentName').value.trim() || "Customer Support";
+
+      if (!text) {
+        alert("Please enter a customer message first.");
+        return;
+      }
+
+      const lower = text.toLowerCase();
+      let badgeText = "General Inquiry";
+      let badgeClass = "pill-general";
+      let decision = "Manual Review Recommended";
+      let body = "";
+
+      if (lower.includes("refund") || lower.includes("broken") || lower.includes("charge") || lower.includes("damaged") || lower.includes("return")) {
+        badgeText = "Refund / Defect";
+        badgeClass = "pill-refund";
+        decision = "Policy Check: Approved for Full Refund";
+        const policyText = policy === "standard"
+          ? "our 30-day return policy"
+          : "our defective item replacement and refund guarantee";
+
+        body = `Hi there,\n\nI'm really sorry to hear that the left earbud isn't holding a charge—that's definitely not the experience we want you to have.\n\nUnder ${policyText}, I've gone ahead and approved a full refund for Order #8492. I've also generated a prepaid return shipping label, which you'll find attached to this email.\n\nAs soon as the carrier scans the return package, your refund will be issued back to your original payment method within 2–3 business days.\n\nPlease let me know if there's anything else I can help you with.\n\nWarmly,\n${agent}\nCustomer Experience Team`;
+      } else if (lower.includes("size") || lower.includes("exchange") || lower.includes("color")) {
+        badgeText = "Exchange Request";
+        badgeClass = "pill-exchange";
+        decision = "Policy Check: Eligible for Free Exchange";
+        body = `Hi there,\n\nThanks for reaching out! We'd be more than happy to help get the right size or color sent out to you.\n\nCould you reply with the exact variant you'd prefer? Once confirmed, I'll set that aside in our warehouse and send over your prepaid exchange label right away.\n\nBest,\n${agent}\nCustomer Experience Team`;
+      } else {
+                body = `Hi there,\n\nThank you for getting in touch with us. I'm currently looking into your order details to make sure we get this sorted out for you as quickly as possible.\n\nI'll follow up with a full update shortly.\n\nBest,\n${agent}\nCustomer Experience Team`;
+      }
+
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('resultArea').style.display = 'block';
+
+      const badgeEl = document.getElementById('ticketBadge');
+      badgeEl.textContent = badgeText;
+      badgeEl.className = `status-pill ${badgeClass}`;
+
+      document.getElementById('policyDecision').textContent = decision;
+      document.getElementById('draftOutput').value = body;
+    }
+
+    function copyDraft() {
+      const copyText = document.getElementById('draftOutput');
+      copyText.select();
+      navigator.clipboard.writeText(copyText.value);
+      alert("Response copied to clipboard.");
+    }
+  </script>
+</body>
+</html>
+
