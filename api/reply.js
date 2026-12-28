@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey) {
-    return res.status(500).json({ error: 'API key not configured' });
+    return res.status(500).json({ error: 'API key missing in Vercel' });
   }
 
   const policyDesc =
@@ -22,7 +22,7 @@ Applicable Store Policy: ${policyDesc}
 Customer Message:
 "${message}"
 
-Return ONLY a valid JSON object in this exact format (no markdown, no backticks):
+Return ONLY a valid JSON object in this exact format:
 {
   "category": "Refund / Defect" or "Exchange Request" or "General Inquiry",
   "decision": "Short 5-7 word summary of policy decision",
@@ -38,16 +38,20 @@ Return ONLY a valid JSON object in this exact format (no markdown, no backticks)
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json' }
       }),
     });
 
     const data = await response.json();
-    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    const cleaned = rawText.replace(/```json|```/g, '').trim();
-    const parsed = JSON.parse(cleaned);
+    if (!response.ok) {
+      return res.status(500).json({ error: data.error?.message || 'Gemini API Error' });
+    }
+
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+    const parsed = JSON.parse(rawText);
 
     return res.status(200).json(parsed);
   } catch (error) {
-    return res.status(500).json({ error: 'Failed to generate response' });
+    return res.status(500).json({ error: error.message });
   }
 }
