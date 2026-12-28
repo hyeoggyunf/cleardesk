@@ -149,6 +149,7 @@
       transition: background 0.15s;
     }
     .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
     .empty-state {
       height: 310px;
       display: flex;
@@ -237,7 +238,7 @@
         <label>Agent Signature Name</label>
         <input type="text" id="agentName" value="Sarah Jenkins" />
 
-        <button class="btn-primary" onclick="generateDraft()">Prepare Resolution & Draft</button>
+        <button id="submitBtn" class="btn-primary" onclick="generateDraft()">Prepare Resolution & Draft</button>
       </div>
 
       <div class="card">
@@ -251,8 +252,8 @@
 
         <div id="resultArea" style="display:none;">
           <div class="meta-bar">
-            <span id="policyDecision" style="font-weight:500;">Eligible for Full Refund</span>
-            <span id="ticketBadge" class="status-pill pill-refund">Refund / Defect</span>
+            <span id="policyDecision" style="font-weight:500;">Policy Check Complete</span>
+            <span id="ticketBadge" class="status-pill pill-general">Inquiry</span>
           </div>
 
           <textarea id="draftOutput" class="draft-editor"></textarea>
@@ -272,49 +273,48 @@
         "Hi there, I received my wireless headphones (Order #8492) earlier this week, but the left earbud won't hold a charge at all. Could you please help me return this for a refund?";
     }
 
-    function generateDraft() {
+    async function generateDraft() {
       const text = document.getElementById('ticketInput').value.trim();
       const policy = document.getElementById('policySelect').value;
       const agent = document.getElementById('agentName').value.trim() || "Customer Support";
+      const btn = document.getElementById('submitBtn');
 
       if (!text) {
         alert("Please enter a customer message first.");
         return;
       }
 
-      const lower = text.toLowerCase();
-      let badgeText = "General Inquiry";
-      let badgeClass = "pill-general";
-      let decision = "Manual Review Recommended";
-      let body = "";
+      btn.disabled = true;
+      btn.textContent = "Reviewing Policy & Preparing Draft...";
 
-      if (lower.includes("refund") || lower.includes("broken") || lower.includes("charge") || lower.includes("damaged") || lower.includes("return")) {
-        badgeText = "Refund / Defect";
-        badgeClass = "pill-refund";
-        decision = "Policy Check: Approved for Full Refund";
-        const policyText = policy === "standard"
-          ? "our 30-day return policy"
-          : "our defective item replacement and refund guarantee";
+      try {
+        const res = await fetch('/api/reply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text, policy, agentName: agent })
+        });
 
-        body = `Hi there,\n\nI'm really sorry to hear that the left earbud isn't holding a charge—that's definitely not the experience we want you to have.\n\nUnder ${policyText}, I've gone ahead and approved a full refund for Order #8492. I've also generated a prepaid return shipping label, which you'll find attached to this email.\n\nAs soon as the carrier scans the return package, your refund will be issued back to your original payment method within 2–3 business days.\n\nPlease let me know if there's anything else I can help you with.\n\nWarmly,\n${agent}\nCustomer Experience Team`;
-      } else if (lower.includes("size") || lower.includes("exchange") || lower.includes("color")) {
-        badgeText = "Exchange Request";
-        badgeClass = "pill-exchange";
-        decision = "Policy Check: Eligible for Free Exchange";
-        body = `Hi there,\n\nThanks for reaching out! We'd be more than happy to help get the right size or color sent out to you.\n\nCould you reply with the exact variant you'd prefer? Once confirmed, I'll set that aside in our warehouse and send over your prepaid exchange label right away.\n\nBest,\n${agent}\nCustomer Experience Team`;
-      } else {
-                body = `Hi there,\n\nThank you for getting in touch with us. I'm currently looking into your order details to make sure we get this sorted out for you as quickly as possible.\n\nI'll follow up with a full update shortly.\n\nBest,\n${agent}\nCustomer Experience Team`;
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error');
+
+        document.getElementById('emptyState').style.display = 'none';
+        document.getElementById('resultArea').style.display = 'block';
+
+        const badgeEl = document.getElementById('ticketBadge');
+        badgeEl.textContent = data.category || "General Inquiry";
+        badgeEl.className = "status-pill " + (
+          data.category?.includes("Refund") ? "pill-refund" :
+          data.category?.includes("Exchange") ? "pill-exchange" : "pill-general"
+        );
+
+        document.getElementById('policyDecision').textContent = data.decision || "Policy Verified";
+        document.getElementById('draftOutput').value = data.reply || "";
+      } catch (err) {
+        alert("Connection error. Please wait 30 seconds for deployment to finish and try again.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Prepare Resolution & Draft";
       }
-
-      document.getElementById('emptyState').style.display = 'none';
-      document.getElementById('resultArea').style.display = 'block';
-
-      const badgeEl = document.getElementById('ticketBadge');
-      badgeEl.textContent = badgeText;
-      badgeEl.className = `status-pill ${badgeClass}`;
-
-      document.getElementById('policyDecision').textContent = decision;
-      document.getElementById('draftOutput').value = body;
     }
 
     function copyDraft() {
@@ -326,4 +326,3 @@
   </script>
 </body>
 </html>
-
