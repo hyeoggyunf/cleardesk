@@ -295,7 +295,7 @@
         });
 
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Error');
+        if (!res.ok) throw new Error(data.error || 'Server Error');
 
         document.getElementById('emptyState').style.display = 'none';
         document.getElementById('resultArea').style.display = 'block';
@@ -310,7 +310,7 @@
         document.getElementById('policyDecision').textContent = data.decision || "Policy Verified";
         document.getElementById('draftOutput').value = data.reply || "";
       } catch (err) {
-        alert("Connection error. Please wait 30 seconds for deployment to finish and try again.");
+        alert("에러 원인: " + err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = "Prepare Resolution & Draft";
