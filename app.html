@@ -3,150 +3,130 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClearDesk — Customer Resolution Workspace</title>
+  <title>ClearDesk — Auto Review Inbox</title>
   <style>
-    :root { --bg:#fafafa; --surface:#ffffff; --border:#e4e4e7; --text:#18181b; --muted:#71717a; --accent:#0f172a; --hover:#334155; }
+    :root { --bg:#fafafa; --surface:#fff; --border:#e4e4e7; --text:#18181b; --muted:#71717a; --accent:#0f172a; }
     * { box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.5; }
-    header { background: #fff; border-bottom: 1px solid var(--border); padding: 14px 32px; display: flex; justify-content: space-between; align-items: center; }
-    .brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
-    .logo { width: 22px; height: 22px; background: var(--accent); border-radius: 5px; }
-    .wrap { max-width: 1040px; margin: 32px auto; padding: 0 24px; }
-    .ws-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 24px; }
-    @media (max-width: 820px) { .ws-grid { grid-template-columns: 1fr; } }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 24px; }
-    .step { font-size: 11.5px; font-weight: 700; color: var(--muted); }
-    label { display: block; font-size: 13px; font-weight: 500; margin: 14px 0 6px; }
-    textarea, select, input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 13.5px; font-family: inherit; }
-    textarea { resize: vertical; }
-    .btn-dark { background: var(--accent); color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
-    .btn-dark:hover { background: var(--hover); }
-    .btn-dark:disabled { background: #94a3b8; cursor: not-allowed; }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; }
-    .btn-outline:hover { background: #f4f4f5; }
-    .empty { height: 360px; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); font-size: 13px; border: 1px dashed var(--border); border-radius: 8px; padding: 20px; }
-    .meta { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #f4f4f5; border-radius: 6px; margin-bottom: 16px; font-size: 12.5px; }
-    .badge { font-weight: 600; padding: 2px 8px; border-radius: 4px; font-size: 11.5px; }
-    .b-ref { background: #fee2e2; color: #991b1b; }
-    .b-exc { background: #fef3c7; color: #92400e; }
-    .b-rev { background: #dcfce7; color: #166534; }
-    .b-gen { background: #e0f2fe; color: #075985; }
-    .editor { height: 270px; background: #fcfcfc; line-height: 1.6; }
-    .saved-tip { font-size: 11.5px; color: #10b981; font-weight: 500; float: right; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.5; }
+    header { background: #fff; border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); }
+    .logo { width: 20px; height: 20px; background: var(--accent); border-radius: 5px; }
+    .wrap { max-width: 1080px; margin: 24px auto; padding: 0 20px; }
+    .btn { background: var(--accent); color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+    .btn:disabled { background: #94a3b8; }
+    .btn-o { background: #fff; color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; text-decoration: none; }
+    .bar { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .url { background: #f4f4f5; border: 1px solid var(--border); padding: 5px 10px; border-radius: 6px; font-family: monospace; font-size: 12px; }
+    .grid { display: grid; grid-template-columns: 320px 1fr; gap: 20px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+    .step { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .item { border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-top: 8px; cursor: pointer; background: #fff; }
+    .item.active { border: 2px solid var(--accent); background: #f8fafc; }
+    .tag { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: #f4f4f5; }
+    textarea, input { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: inherit; margin-top: 6px; }
+    .editor { height: 210px; background: #fcfcfc; line-height: 1.6; }
+    .meta { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #f4f4f5; border-radius: 6px; margin-bottom: 12px; font-size: 12.5px; }
   </style>
 </head>
 <body>
   <header>
     <a class="brand" href="/"><span class="logo"></span>ClearDesk</a>
-    <a class="btn-outline" href="/">← Back to Home</a>
+    <div style="display:flex; gap:8px;">
+      <button class="btn" onclick="sim()">+ Simulate Review</button>
+      <a class="btn-o" href="/">← Home</a>
+    </div>
   </header>
 
   <div class="wrap">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+    <div class="bar">
       <div>
-        <h1 style="font-size:20px; margin:0 0 4px;">Ticket &amp; Review Resolution Desk</h1>
-        <p style="margin:0; font-size:13px; color:var(--muted);">Paste a customer message or product review to generate a policy-accurate reply.</p>
+        <div class="step">UNIVERSAL REVIEW WEBHOOK (JUDGE.ME · TRUSTPILOT · LOOX · GOOGLE)</div>
+        <div style="font-size:12.5px; color:var(--muted);">Connect this URL to receive customer reviews automatically.</div>
       </div>
-      <div style="font-size:13px; color:var(--muted); background:#fff; border:1px solid var(--border); padding:6px 12px; border-radius:20px;">
-        <span style="display:inline-block; width:7px; height:7px; background:#10b981; border-radius:50%; margin-right:6px;"></span>Store Rules Active
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="url" id="whUrl"></span>
+        <button class="btn-o" onclick="cpWh()">Copy URL</button>
       </div>
     </div>
 
-    <div class="ws-grid">
+    <div class="grid">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span class="step">INCOMING MESSAGE / REVIEW</span>
-          <button class="btn-outline" style="padding:4px 10px; font-size:12px;" onclick="sample()">Load Sample</button>
-        </div>
-
-        <label style="margin-top:0;">Customer Message or Review</label>
-        <textarea id="msg" style="height:120px;" placeholder="Paste customer email, inquiry, or product review..."></textarea>
-
-        <label>Base Return Policy</label>
-        <select id="pol">
-          <option value="standard">Standard 30-Day Return &amp; Full Refund</option>
-          <option value="warranty">Defective / Damaged Items Only (14-Day Window)</option>
-        </select>
-
-        <label>Custom Store Rules (Auto-Saved) <span id="saveMsg" class="saved-tip"></span></label>
-        <textarea id="rules" style="height:85px;" placeholder="e.g. Sale items are final sale. Offer 15% discount code THANKYOU15 for positive reviews." oninput="saveRules()"></textarea>
-
-        <label>Agent Signature Name</label>
-        <input type="text" id="agt" value="Sarah Jenkins" oninput="saveRules()" />
-
-        <button id="sub" class="btn-dark" style="width:100%; margin-top:18px; padding:11px;" onclick="run()">Prepare Resolution &amp; Draft</button>
+        <div style="display:flex; justify-content:space-between;"><span class="step">INBOX (<span id="cnt">2</span>)</span><span style="font-size:11px; color:#10b981; font-weight:600;">● Live</span></div>
+        <div id="list"></div>
+        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+        <span class="step">CUSTOM STORE RULES</span>
+        <textarea id="rules" style="height:70px;" oninput="sv()">Thank customers warmly and offer 15% code VIP15 on their next order.</textarea>
+        <input type="text" id="agt" value="Sarah Jenkins" oninput="sv()" />
       </div>
 
       <div class="card">
-        <div style="margin-bottom:14px;"><span class="step">RESOLUTION &amp; RESPONSE DRAFT</span></div>
-        <div id="emp" class="empty">Enter a customer message or review on the left to verify your store rules and prepare a response.</div>
-        <div id="res" style="display:none;">
-          <div class="meta"><span id="dec" style="font-weight:500;">Verified</span><span id="bdg" class="badge b-gen">Inquiry</span></div>
-          <textarea id="out" class="editor"></textarea>
-          <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
-            <button class="btn-outline" onclick="cpy()">Copy Response</button>
-            <button class="btn-dark" onclick="alert('Response copied & marked as resolved!')">Approve &amp; Send</button>
-          </div>
+        <span class="step">CUSTOMER REVIEW</span>
+        <div id="rBox" style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:12px; margin:8px 0 16px; font-size:13.5px;"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span class="step">PREPARED REPLY</span>
+          <button id="rBtn" class="btn-o" style="padding:4px 9px; font-size:12px;" onclick="gen()">Regenerate</button>
+        </div>
+        <div class="meta"><span id="dec">Ready</span><span id="bdg" class="tag" style="background:#dcfce7; color:#166534;">Review</span></div>
+        <textarea id="out" class="editor"></textarea>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+          <button class="btn-o" onclick="cpy()">Copy Reply</button>
+          <button class="btn" onclick="done()">Approve &amp; Resolve</button>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    window.onload = function() {
-      const savedRules = localStorage.getItem('cd_rules');
-      const savedAgent = localStorage.getItem('cd_agent');
-      if (savedRules) document.getElementById('rules').value = savedRules;
-      if (savedAgent) document.getElementById('agt').value = savedAgent;
+    let tks = [
+      { id: '1', src: 'Judge.me', who: 'Emily R.', star: 5, txt: 'Super soft hoodie and fast shipping! Better quality than brands twice the price.', rep: '' },
+      { id: '2', src: 'Trustpilot', who: 'Marcus T.', star: 3, txt: 'Wireless charger works well, but the box arrived slightly dented.', rep: '' }
+    ];
+    let cur = '1';
+    const pool = [
+      { src: 'Google Reviews', who: 'Sophia K.', star: 5, txt: 'Amazing customer service! Helped me pick the right size and it fits perfectly.' },
+      { src: 'Loox', who: 'Daniel W.', star: 4, txt: 'Great minimalist backpack. Wish it had one more inner pocket.' },
+      { src: 'Trustpilot', who: 'Claire B.', star: 2, txt: 'Ordered medium sweater but it runs too small. Hoping to exchange easily.' }
+    ];
+
+    window.onload = () => {
+      document.getElementById('whUrl').textContent = location.origin + '/api/webhook';
+      if (localStorage.cd_rules) document.getElementById('rules').value = localStorage.cd_rules;
+      if (localStorage.cd_agent) document.getElementById('agt').value = localStorage.cd_agent;
+      draw(); pick('1');
     };
+    const sv = () => { localStorage.cd_rules = rules.value; localStorage.cd_agent = agt.value; };
+    const cpWh = () => { navigator.clipboard.writeText(whUrl.textContent); alert('Webhook URL copied!'); };
 
-    function saveRules() {
-      localStorage.setItem('cd_rules', document.getElementById('rules').value);
-      localStorage.setItem('cd_agent', document.getElementById('agt').value);
-      const tip = document.getElementById('saveMsg');
-      tip.textContent = "Saved ✓";
-      setTimeout(() => { tip.textContent = ""; }, 1500);
+    function draw() {
+      cnt.textContent = tks.length;
+      list.innerHTML = tks.map(t => `<div class="item ${t.id===cur?'active':''}" onclick="pick('${t.id}')"><div style="display:flex; justify-content:space-between;"><span class="tag">${t.src}</span><span style="color:#f59e0b; font-size:12px;">${'★'.repeat(t.star)}</span></div><div style="font-size:13px; font-weight:600; margin-top:4px;">${t.who}</div><div style="font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.txt}</div></div>`).join('');
     }
-
-    function sample() {
-      document.getElementById('msg').value = "Love the fabric quality of this hoodie, super comfortable! Delivery took 5 days which was fine. Would definitely buy again.";
-      document.getElementById('rules').value = "Thank customers warmly for reviews and give them 15% off coupon code VIP15 for their next order.";
-      saveRules();
+    async function pick(id) {
+      cur = id; draw();
+      const t = tks.find(x => x.id === id); if (!t) return;
+      rBox.innerHTML = `<strong>${t.who}</strong> via <span class="tag">${t.src}</span> · <span style="color:#f59e0b;">${'★'.repeat(t.star)}</span><p style="margin:6px 0 0;">"${t.txt}"</p>`;
+      t.rep ? (out.value = t.rep) : await gen();
     }
-
-    async function run() {
-      const message = document.getElementById('msg').value.trim();
-      const policy = document.getElementById('pol').value;
-      const customRules = document.getElementById('rules').value.trim();
-      const agentName = document.getElementById('agt').value.trim() || "Customer Support";
-      const btn = document.getElementById('sub');
-      if (!message) return alert("Please enter a customer message or review first.");
-      btn.disabled = true; btn.textContent = "Reviewing Store Rules & Preparing Draft...";
+    async function gen() {
+      const t = tks.find(x => x.id === cur); if (!t) return;
+      rBtn.disabled = true; out.value = 'Drafting reply...';
       try {
-        const r = await fetch('/api/reply', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message, policy, customRules, agentName })
-        });
-        const d = await r.json();
-        if (!r.ok) throw new Error(d.error || 'Server Error');
-        document.getElementById('emp').style.display = 'none';
-        document.getElementById('res').style.display = 'block';
-        const b = document.getElementById('bdg');
-        b.textContent = d.category || "General Inquiry";
-        b.className = "badge " + (
-          d.category?.includes("Refund") ? "b-ref" :
-          d.category?.includes("Exchange") ? "b-exc" :
-          d.category?.includes("Review") ? "b-rev" : "b-gen"
-        );
-        document.getElementById('dec').textContent = d.decision || "Store Rules Applied";
-        document.getElementById('out').value = d.reply || "";
-      } catch (e) { alert("에러 원인: " + e.message); }
-      finally { btn.disabled = false; btn.textContent = "Prepare Resolution & Draft"; }
+        const r = await fetch('/api/reply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: `[${t.src} ${t.star}-Star Review from ${t.who}]: ${t.txt}`, policy: 'standard', customRules: rules.value.trim(), agentName: agt.value.trim() || 'Support' }) });
+        const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Error');
+        t.rep = d.reply || ''; out.value = t.rep; dec.textContent = d.decision || 'Applied'; bdg.textContent = d.category || 'Review';
+      } catch (e) { out.value = 'Error: ' + e.message; } finally { rBtn.disabled = false; }
     }
-
-    function cpy() {
-      const t = document.getElementById('out'); t.select();
-      navigator.clipboard.writeText(t.value); alert("Response copied to clipboard.");
+    function sim() {
+      const p = pool[Math.floor(Math.random() * pool.length)];
+      const n = { id: String(Date.now()), ...p, rep: '' };
+      tks.unshift(n); pick(n.id);
+    }
+    function cpy() { out.select(); navigator.clipboard.writeText(out.value); alert('Copied!'); }
+    function done() {
+      cpy(); tks = tks.filter(x => x.id !== cur);
+      if (tks.length) pick(tks[0].id);
+      else { list.innerHTML = 'All resolved!'; rBox.textContent = 'No pending reviews.'; out.value = ''; }
     }
   </script>
 </body>
