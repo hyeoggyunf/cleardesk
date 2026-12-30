@@ -3,7 +3,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { message, policy, agentName } = req.body;
+  const { message, policy, customRules, agentName } = req.body;
   const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey) {
@@ -15,18 +15,23 @@ export default async function handler(req, res) {
       ? 'Standard 30-Day Return & Full Refund Policy'
       : 'Defective / Damaged Items Only (14-Day Window)';
 
-  const prompt = `You are a senior human customer experience specialist named ${agentName} working for an e-commerce brand.
-Write a warm, empathetic, concise, and natural email reply to the customer message below. Do NOT sound like an AI or robot.
-Applicable Store Policy: ${policyDesc}
+  const extraRules = customRules
+    ? `\nAdditional Store Rules & Brand Guidelines:\n${customRules}`
+    : '';
 
-Customer Message:
+  const prompt = `You are a senior human customer experience specialist named ${agentName} working for an e-commerce brand.
+Write a warm, empathetic, concise, and natural reply to the customer message or review below. Do NOT sound like an AI or robot.
+Reply in the same language as the customer's message.
+Base Store Policy: ${policyDesc}${extraRules}
+
+Customer Message / Review:
 "${message}"
 
 Return ONLY a valid JSON object in this exact format:
 {
-  "category": "Refund / Defect" or "Exchange Request" or "General Inquiry",
+  "category": "Refund / Defect" or "Exchange Request" or "Product Review" or "General Inquiry",
   "decision": "Short 5-7 word summary of policy decision",
-  "reply": "Full email reply text"
+  "reply": "Full reply text"
 }`;
 
   try {
