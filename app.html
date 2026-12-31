@@ -40,20 +40,14 @@
 
   <div class="wrap">
     <div class="bar">
-      <div>
-        <div class="step">UNIVERSAL REVIEW WEBHOOK (JUDGE.ME · TRUSTPILOT · LOOX · GOOGLE)</div>
-        <div style="font-size:12.5px; color:var(--muted);">Reviews sent to this URL are permanently saved in your cloud database.</div>
-      </div>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <span class="url" id="whUrl"></span>
-        <button class="btn-o" onclick="cpWh()">Copy URL</button>
-      </div>
+      <div><div class="step">UNIVERSAL REVIEW WEBHOOK (JUDGE.ME · TRUSTPILOT · LOOX · GOOGLE)</div><div style="font-size:12.5px; color:var(--muted);">Reviews sent here are saved in your cloud DB.</div></div>
+      <div style="display:flex; gap:8px; align-items:center;"><span class="url" id="whUrl"></span><button class="btn-o" onclick="cpWh()">Copy URL</button></div>
     </div>
 
     <div class="grid">
       <div class="card">
         <div style="display:flex; justify-content:space-between;"><span class="step">CLOUD INBOX (<span id="cnt">0</span>)</span><span style="font-size:11px; color:#10b981; font-weight:600;">● DB Synced</span></div>
-        <div id="list"><div style="font-size:12.5px; color:var(--muted); margin-top:12px;">Loading reviews from database...</div></div>
+        <div id="list">Loading...</div>
         <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
         <span class="step">CUSTOM STORE RULES</span>
         <textarea id="rules" style="height:70px;" oninput="sv()">Thank customers warmly and offer 15% code VIP15 on their next order.</textarea>
@@ -62,27 +56,20 @@
 
       <div class="card">
         <span class="step">CUSTOMER REVIEW</span>
-        <div id="rBox" style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:12px; margin:8px 0 16px; font-size:13.5px;">Select or simulate a review to begin.</div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span class="step">PREPARED REPLY</span>
-          <button id="rBtn" class="btn-o" style="padding:4px 9px; font-size:12px;" onclick="gen()">Regenerate</button>
-        </div>
+        <div id="rBox" style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:12px; margin:8px 0 16px; font-size:13.5px;">Select or simulate a review.</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"><span class="step">PREPARED REPLY</span><button id="rBtn" class="btn-o" style="padding:4px 9px; font-size:12px;" onclick="gen()">Regenerate</button></div>
         <div class="meta"><span id="dec">Ready</span><span id="bdg" class="tag" style="background:#dcfce7; color:#166534;">Review</span></div>
         <textarea id="out" class="editor"></textarea>
-        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-          <button class="btn-o" onclick="cpy()">Copy Reply</button>
-          <button class="btn" onclick="done()">Approve &amp; Resolve</button>
-        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;"><button class="btn-o" onclick="cpy()">Copy Reply</button><button class="btn" onclick="done()">Approve &amp; Resolve</button></div>
       </div>
     </div>
   </div>
 
   <script>
-    let tks = [];
-    let cur = null;
+    let tks = [], cur = null;
     const pool = [
       { source: 'Judge.me', reviewer: 'Emily R.', rating: 5, text: 'Super soft hoodie and fast shipping! Better quality than brands twice the price.' },
-      { source: 'Google Reviews', reviewer: 'Sophia K.', rating: 5, text: 'Amazing customer service! They helped me pick the right size and it fits perfectly.' },
+      { source: 'Google Reviews', reviewer: 'Sophia K.', rating: 5, text: 'Amazing customer service! Helped me pick the right size and it fits perfectly.' },
       { source: 'Loox', reviewer: 'Daniel W.', rating: 4, text: 'Great minimalist backpack. Wish it had one more inner pocket.' },
       { source: 'Trustpilot', reviewer: 'Claire B.', rating: 2, text: 'Ordered medium sweater but it runs too small. Hoping to exchange easily.' }
     ];
@@ -94,21 +81,19 @@
       await loadDB();
     };
     const sv = () => { localStorage.cd_rules = rules.value; localStorage.cd_agent = agt.value; };
-    const cpWh = () => { navigator.clipboard.writeText(whUrl.textContent); alert('Webhook URL copied!'); };
+    const cpWh = () => { navigator.clipboard.writeText(whUrl.textContent); alert('Copied!'); };
 
     async function loadDB() {
-      const r = await fetch('/api/webhook');
-      const d = await r.json();
-      tks = d.reviews || [];
-      draw();
-      if (tks.length) pick(tks[0].id);
-      else { rBox.textContent = 'Inbox is empty! Click "+ Simulate Review" to test saving to DB.'; out.value = ''; }
+      try {
+        const r = await fetch('/api/webhook'); const d = await r.json();
+        tks = d.reviews || []; draw();
+        tks.length ? pick(tks[0].id) : (rBox.textContent = 'Inbox empty! Click "+ Simulate Review".', out.value = '');
+      } catch (e) { alert('Load Error: ' + e.message); }
     }
 
     function draw() {
       cnt.textContent = tks.length;
-      if (!tks.length) { list.innerHTML = '<div style="font-size:12.5px; color:var(--muted); margin-top:12px;">No pending reviews in DB.</div>'; return; }
-      list.innerHTML = tks.map(t => `<div class="item ${t.id===cur?'active':''}" onclick="pick(${t.id})"><div style="display:flex; justify-content:space-between;"><span class="tag">${t.source}</span><span style="color:#f59e0b; font-size:12px;">${'★'.repeat(t.rating)}</span></div><div style="font-size:13px; font-weight:600; margin-top:4px;">${t.reviewer}</div><div style="font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.review_text}</div></div>`).join('');
+      list.innerHTML = tks.length ? tks.map(t => `<div class="item ${t.id===cur?'active':''}" onclick="pick(${t.id})"><div style="display:flex; justify-content:space-between;"><span class="tag">${t.source}</span><span style="color:#f59e0b; font-size:12px;">${'★'.repeat(t.rating)}</span></div><div style="font-size:13px; font-weight:600; margin-top:4px;">${t.reviewer}</div><div style="font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.review_text}</div></div>`).join('') : '<div style="font-size:12px; color:var(--muted); margin-top:10px;">No pending reviews.</div>';
     }
 
     async function pick(id) {
@@ -129,24 +114,24 @@
     }
 
     async function sim() {
-      simBtn.disabled = true;
-      const p = pool[Math.floor(Math.random() * pool.length)];
-      const r = await fetch('/api/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) });
-      const d = await r.json();
-      simBtn.disabled = false;
-      if (d.ticket) { tks.unshift(d.ticket); pick(d.ticket.id); }
+      simBtn.disabled = true; simBtn.textContent = 'Saving...';
+      try {
+        const p = pool[Math.floor(Math.random() * pool.length)];
+        const r = await fetch('/api/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Failed');
+        if (d.ticket) { tks.unshift(d.ticket); pick(d.ticket.id); }
+      } catch (e) { alert('에러 원인: ' + e.message); }
+      finally { simBtn.disabled = false; simBtn.textContent = '+ Simulate Review'; }
     }
 
     function cpy() { out.select(); navigator.clipboard.writeText(out.value); alert('Copied!'); }
 
     async function done() {
-      if (!cur) return;
-      cpy();
+      if (!cur) return; cpy();
       await fetch('/api/webhook', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: cur, ai_reply: out.value }) });
-      tks = tks.filter(x => x.id !== cur);
-      cur = null; draw();
-      if (tks.length) pick(tks[0].id);
-      else { rBox.textContent = 'All resolved!'; out.value = ''; }
+      tks = tks.filter(x => x.id !== cur); cur = null; draw();
+      tks.length ? pick(tks[0].id) : (rBox.textContent = 'All resolved!', out.value = '');
     }
   </script>
 </body>
