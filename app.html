@@ -33,7 +33,7 @@
   <header>
     <a class="brand" href="/"><span class="logo"></span>ClearDesk</a>
     <div style="display:flex; gap:8px;">
-      <button class="btn" onclick="sim()">+ Simulate Review</button>
+      <button id="simBtn" class="btn" onclick="sim()">+ Simulate Review</button>
       <a class="btn-o" href="/">← Home</a>
     </div>
   </header>
@@ -42,7 +42,7 @@
     <div class="bar">
       <div>
         <div class="step">UNIVERSAL REVIEW WEBHOOK (JUDGE.ME · TRUSTPILOT · LOOX · GOOGLE)</div>
-        <div style="font-size:12.5px; color:var(--muted);">Connect this URL to receive customer reviews automatically.</div>
+        <div style="font-size:12.5px; color:var(--muted);">Reviews sent to this URL are permanently saved in your cloud database.</div>
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
         <span class="url" id="whUrl"></span>
@@ -52,8 +52,8 @@
 
     <div class="grid">
       <div class="card">
-        <div style="display:flex; justify-content:space-between;"><span class="step">INBOX (<span id="cnt">2</span>)</span><span style="font-size:11px; color:#10b981; font-weight:600;">● Live</span></div>
-        <div id="list"></div>
+        <div style="display:flex; justify-content:space-between;"><span class="step">CLOUD INBOX (<span id="cnt">0</span>)</span><span style="font-size:11px; color:#10b981; font-weight:600;">● DB Synced</span></div>
+        <div id="list"><div style="font-size:12.5px; color:var(--muted); margin-top:12px;">Loading reviews from database...</div></div>
         <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
         <span class="step">CUSTOM STORE RULES</span>
         <textarea id="rules" style="height:70px;" oninput="sv()">Thank customers warmly and offer 15% code VIP15 on their next order.</textarea>
@@ -62,7 +62,7 @@
 
       <div class="card">
         <span class="step">CUSTOMER REVIEW</span>
-        <div id="rBox" style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:12px; margin:8px 0 16px; font-size:13.5px;"></div>
+        <div id="rBox" style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:12px; margin:8px 0 16px; font-size:13.5px;">Select or simulate a review to begin.</div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <span class="step">PREPARED REPLY</span>
           <button id="rBtn" class="btn-o" style="padding:4px 9px; font-size:12px;" onclick="gen()">Regenerate</button>
@@ -78,55 +78,75 @@
   </div>
 
   <script>
-    let tks = [
-      { id: '1', src: 'Judge.me', who: 'Emily R.', star: 5, txt: 'Super soft hoodie and fast shipping! Better quality than brands twice the price.', rep: '' },
-      { id: '2', src: 'Trustpilot', who: 'Marcus T.', star: 3, txt: 'Wireless charger works well, but the box arrived slightly dented.', rep: '' }
-    ];
-    let cur = '1';
+    let tks = [];
+    let cur = null;
     const pool = [
-      { src: 'Google Reviews', who: 'Sophia K.', star: 5, txt: 'Amazing customer service! Helped me pick the right size and it fits perfectly.' },
-      { src: 'Loox', who: 'Daniel W.', star: 4, txt: 'Great minimalist backpack. Wish it had one more inner pocket.' },
-      { src: 'Trustpilot', who: 'Claire B.', star: 2, txt: 'Ordered medium sweater but it runs too small. Hoping to exchange easily.' }
+      { source: 'Judge.me', reviewer: 'Emily R.', rating: 5, text: 'Super soft hoodie and fast shipping! Better quality than brands twice the price.' },
+      { source: 'Google Reviews', reviewer: 'Sophia K.', rating: 5, text: 'Amazing customer service! They helped me pick the right size and it fits perfectly.' },
+      { source: 'Loox', reviewer: 'Daniel W.', rating: 4, text: 'Great minimalist backpack. Wish it had one more inner pocket.' },
+      { source: 'Trustpilot', reviewer: 'Claire B.', rating: 2, text: 'Ordered medium sweater but it runs too small. Hoping to exchange easily.' }
     ];
 
-    window.onload = () => {
-      document.getElementById('whUrl').textContent = location.origin + '/api/webhook';
-      if (localStorage.cd_rules) document.getElementById('rules').value = localStorage.cd_rules;
-      if (localStorage.cd_agent) document.getElementById('agt').value = localStorage.cd_agent;
-      draw(); pick('1');
+    window.onload = async () => {
+      whUrl.textContent = location.origin + '/api/webhook';
+      if (localStorage.cd_rules) rules.value = localStorage.cd_rules;
+      if (localStorage.cd_agent) agt.value = localStorage.cd_agent;
+      await loadDB();
     };
     const sv = () => { localStorage.cd_rules = rules.value; localStorage.cd_agent = agt.value; };
     const cpWh = () => { navigator.clipboard.writeText(whUrl.textContent); alert('Webhook URL copied!'); };
 
+    async function loadDB() {
+      const r = await fetch('/api/webhook');
+      const d = await r.json();
+      tks = d.reviews || [];
+      draw();
+      if (tks.length) pick(tks[0].id);
+      else { rBox.textContent = 'Inbox is empty! Click "+ Simulate Review" to test saving to DB.'; out.value = ''; }
+    }
+
     function draw() {
       cnt.textContent = tks.length;
-      list.innerHTML = tks.map(t => `<div class="item ${t.id===cur?'active':''}" onclick="pick('${t.id}')"><div style="display:flex; justify-content:space-between;"><span class="tag">${t.src}</span><span style="color:#f59e0b; font-size:12px;">${'★'.repeat(t.star)}</span></div><div style="font-size:13px; font-weight:600; margin-top:4px;">${t.who}</div><div style="font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.txt}</div></div>`).join('');
+      if (!tks.length) { list.innerHTML = '<div style="font-size:12.5px; color:var(--muted); margin-top:12px;">No pending reviews in DB.</div>'; return; }
+      list.innerHTML = tks.map(t => `<div class="item ${t.id===cur?'active':''}" onclick="pick(${t.id})"><div style="display:flex; justify-content:space-between;"><span class="tag">${t.source}</span><span style="color:#f59e0b; font-size:12px;">${'★'.repeat(t.rating)}</span></div><div style="font-size:13px; font-weight:600; margin-top:4px;">${t.reviewer}</div><div style="font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.review_text}</div></div>`).join('');
     }
+
     async function pick(id) {
       cur = id; draw();
       const t = tks.find(x => x.id === id); if (!t) return;
-      rBox.innerHTML = `<strong>${t.who}</strong> via <span class="tag">${t.src}</span> · <span style="color:#f59e0b;">${'★'.repeat(t.star)}</span><p style="margin:6px 0 0;">"${t.txt}"</p>`;
-      t.rep ? (out.value = t.rep) : await gen();
+      rBox.innerHTML = `<strong>${t.reviewer}</strong> via <span class="tag">${t.source}</span> · <span style="color:#f59e0b;">${'★'.repeat(t.rating)}</span><p style="margin:6px 0 0;">"${t.review_text}"</p>`;
+      t.ai_reply ? (out.value = t.ai_reply) : await gen();
     }
+
     async function gen() {
       const t = tks.find(x => x.id === cur); if (!t) return;
       rBtn.disabled = true; out.value = 'Drafting reply...';
       try {
-        const r = await fetch('/api/reply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: `[${t.src} ${t.star}-Star Review from ${t.who}]: ${t.txt}`, policy: 'standard', customRules: rules.value.trim(), agentName: agt.value.trim() || 'Support' }) });
+        const r = await fetch('/api/reply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: `[${t.source} ${t.rating}-Star Review from ${t.reviewer}]: ${t.review_text}`, policy: 'standard', customRules: rules.value.trim(), agentName: agt.value.trim() || 'Support' }) });
         const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Error');
-        t.rep = d.reply || ''; out.value = t.rep; dec.textContent = d.decision || 'Applied'; bdg.textContent = d.category || 'Review';
+        t.ai_reply = d.reply || ''; out.value = t.ai_reply; dec.textContent = d.decision || 'Applied'; bdg.textContent = d.category || 'Review';
       } catch (e) { out.value = 'Error: ' + e.message; } finally { rBtn.disabled = false; }
     }
-    function sim() {
+
+    async function sim() {
+      simBtn.disabled = true;
       const p = pool[Math.floor(Math.random() * pool.length)];
-      const n = { id: String(Date.now()), ...p, rep: '' };
-      tks.unshift(n); pick(n.id);
+      const r = await fetch('/api/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) });
+      const d = await r.json();
+      simBtn.disabled = false;
+      if (d.ticket) { tks.unshift(d.ticket); pick(d.ticket.id); }
     }
+
     function cpy() { out.select(); navigator.clipboard.writeText(out.value); alert('Copied!'); }
-    function done() {
-      cpy(); tks = tks.filter(x => x.id !== cur);
+
+    async function done() {
+      if (!cur) return;
+      cpy();
+      await fetch('/api/webhook', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: cur, ai_reply: out.value }) });
+      tks = tks.filter(x => x.id !== cur);
+      cur = null; draw();
       if (tks.length) pick(tks[0].id);
-      else { list.innerHTML = 'All resolved!'; rBox.textContent = 'No pending reviews.'; out.value = ''; }
+      else { rBox.textContent = 'All resolved!'; out.value = ''; }
     }
   </script>
 </body>
